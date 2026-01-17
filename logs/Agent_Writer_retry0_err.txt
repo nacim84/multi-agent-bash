@@ -1,0 +1,2 @@
+Loaded cached credentials.
+Error executing tool obsidian_list_files_in_vault: Tool execution for "obsidian_list_files_in_vault (mcp-obsidian MCP Server)" denied by policy.

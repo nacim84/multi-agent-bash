@@ -1,0 +1,5 @@
+Loaded cached credentials.
+Attempt 1 failed: You have exhausted your capacity on this model. Your quota will reset after 0s.. Retrying after 306.989244ms...
+unknown format "path" ignored in schema at path "#/properties/filepaths/items"
+unknown format "path" ignored in schema at path "#/properties/filepaths/items"
+Error executing tool obsidian_batch_get_file_contents: Tool execution for "obsidian_batch_get_file_contents (mcp-obsidian MCP Server)" denied by policy.

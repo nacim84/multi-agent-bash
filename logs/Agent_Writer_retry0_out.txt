@@ -1,0 +1,12 @@
+I will read the existing logs to understand the tone and style of previous writing tasks.
+I will list the files in the current directory to verify the environment.
+I will read IDEA.txt and PLAN.md to understand the project's goals and agent roles.
+In the forge of code where safety reigns,
+The borrow checker breaks the chains.
+Of memory leaks and data race,
+A strict but fair and guiding grace.
+
+Ownership held with iron will,
+While zero-cost brings speed and thrill.
+From systems low to web-scaled high,
+Under Rust's bright and watchful sky.

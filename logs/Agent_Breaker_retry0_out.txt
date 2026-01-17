@@ -1,0 +1,7 @@
+I will start by reading the `README.md` and `PLAN.md` files to understand the project's purpose and architecture.
+I will read the `README.md`, `PLAN.md`, and `IDEA.txt` files to understand the project's purpose and architecture.
+I will read the `main_orchestrator.ps1`, `step1_worker.ps1`, `step2_brain.ps1`, and `mock_gemini.ps1` files to understand the current implementation and how to trigger a failure for testing.
+I will read the `logs/Agent_Breaker_retry0_err.txt` file to see the error message captured during the first attempt of the `Agent_Breaker` task.
+I will check if the `gemini` command is available in the environment and determine its type.
+I will list the files in the current directory to see if there are any other relevant files I might have missed.
+I will read the `logs/Agent_Breaker_retry0_out.txt` file to see the output from the first attempt of the `Agent_Breaker` task.

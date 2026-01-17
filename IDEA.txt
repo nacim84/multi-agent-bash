@@ -1,0 +1,82 @@
+C'est une excellente stratégie. Pour obtenir un code complexe et fonctionnel de la part d'une IA, la méthode la plus efficace est le "Step-by-Step Prompting". Si vous demandez tout d'un coup, le code risque d'être coupé ou halluciné.
+
+Voici le Plan d'Attaque en 3 étapes (Prompts) à donner successivement à votre gemini-cli (ou dans l'interface web) pour qu'il génère exactement l'architecture que nous avons définie.
+
+Note : Je vous ai rédigé les prompts en Anglais, car les LLM génèrent un code de bien meilleure qualité (noms de variables, commentaires, logique) quand les instructions techniques sont en anglais.
+
+Étape 1 : Générer le "Worker" (Le Sub-Agent)
+Objectif : Créer le bloc de code qui s'exécute en background, gère les erreurs et renvoie un objet propre.
+
+Copiez ce prompt :
+
+Plaintext
+
+Act as a Senior PowerShell Developer.
+I need to build a "ScriptBlock" that will run as a background job (Sub-Agent).
+
+Requirements for this ScriptBlock:
+1. It accepts parameters: $AgentID, $SystemRole, $TaskPrompt, $WorkspacePath, $RetryCount.
+2. It defines output paths for stdout and stderr based on the AgentID and RetryCount.
+3. It executes a command line tool called 'gemini'.
+4. Syntax to run the tool: gemini "Role: $SystemRole. Task: $TaskPrompt"
+5. Important: It must redirect stderr to a file to capture the Root Cause of errors.
+6. Logic:
+   - If the error file is not empty, it throws an exception with the file content.
+   - If successful, it returns a PSCustomObject with properties: AgentID, Status ('SUCCESS'), Result (content of output file), RetryCount.
+   - If it catches an error, it returns a PSCustomObject with: AgentID, Status ('FAILED'), RootCause, OriginalPrompt, RetryCount.
+
+Write ONLY the PowerShell ScriptBlock code assigned to a variable named $SubAgentBlock.
+Étape 2 : Générer la fonction de "Self-Correction"
+Objectif : Créer la fonction du Parent qui demande à Gemini de réparer le prompt.
+
+Copiez ce prompt :
+
+Plaintext
+
+Now, I need a PowerShell function named 'Get-CorrectedPrompt'.
+This function acts as the "Brain" of the Parent Agent to fix errors.
+
+Requirements:
+1. Accepts parameters: $OriginalPrompt, $ErrorCause.
+2. It constructs a new prompt for the AI asking it to fix the $OriginalPrompt based on the $ErrorCause.
+3. It calls 'gemini' synchronously to get the corrected prompt.
+4. It returns the corrected string.
+
+Example logic: "You are a prompt engineer. A sub-agent failed with error: [Error]. Fix this prompt: [Prompt]. Return ONLY the fixed prompt."
+
+Write the function code.
+Étape 3 : L'Orchestrateur (La Boucle Principale)
+Objectif : Créer la boucle qui lance les jobs, attend les résultats et gère la relance intelligente.
+
+Copiez ce prompt :
+
+Plaintext
+
+Finally, write the Main Orchestrator logic.
+
+Requirements:
+1. Define a list of tasks (AgentID, SystemRole, Task).
+2. Set $MaxRetries = 3.
+3. Loop: Start-Job using the $SubAgentBlock created in step 1.
+4. Monitoring Loop (While jobs are running):
+   - Use Receive-Job to get results.
+   - If Status is 'SUCCESS': Write-Host the result in Green.
+   - If Status is 'FAILED':
+     - Check if RetryCount < MaxRetries.
+     - If yes: Call 'Get-CorrectedPrompt' (from step 2) to generate a new prompt.
+     - Start a NEW Job (Start-Job) with the NEW prompt and RetryCount + 1.
+     - Log the retry attempt in Cyan.
+     - If MaxRetries reached: Log definitive failure in Red.
+   - Clean up completed jobs.
+
+Combine everything into a complete, runnable script.
+Résumé du Plan pour vous
+Lancez le Prompt 1 : Vérifiez que le bloc $SubAgentBlock utilise bien try/catch et PSCustomObject.
+
+Lancez le Prompt 2 : Vérifiez que la fonction retourne bien une string.
+
+Lancez le Prompt 3 : C'est le gros morceau. Gemini va assembler les pièces.
+
+Conseil pro : Une fois que Gemini a généré le code final, il y a souvent une petite erreur sur la façon dont PowerShell gère les guillemets dans les arguments de Start-Job.
+
+Si le code généré plante, demandez-lui simplement : "Fix the Start-Job argument list to correctly pass variables into the ScriptBlock, specifically the strings."
